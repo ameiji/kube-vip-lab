@@ -1,0 +1,9 @@
+frr defaults traditional
+log stdout
+!
+router bgp 65000
+ no bgp ebgp-requires-policy
+ neighbor KIND peer-group
+ neighbor KIND remote-as 65001
+ bgp listen range __KIND_SUBNET__ peer-group KIND
+!

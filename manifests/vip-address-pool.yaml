@@ -1,0 +1,8 @@
+# Address pool for kube-vip-cloud-provider (installed by "make up").
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubevip
+  namespace: kube-system
+data:
+  range-global: 10.0.100.1-10.0.100.14
