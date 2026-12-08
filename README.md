@@ -17,7 +17,7 @@ Services an external IP and announces it to a router using BGP. Everything runs 
 +----+----------------+  +------+--------+   +---------+-----+
 |    control-plane    |  |    worker     |   |    worker2    |   AS 65001
 |    kube-vip         |  |    kube-vip   |   |    kube-vip   |
-|                     |  |    nginx pod  |   |    nginx pod  |
+|                     |  |   podinfo pod |   |   podinfo pod |
 +---------------------+  +---------------+   +---------------+
 ```
 
@@ -25,7 +25,7 @@ Services an external IP and announces it to a router using BGP. Everything runs 
 2. **kube-vip-cloud-provider** picks a free address (a virtual IP, or VIP) from the pool.
 3. **kube-vip**, running on every node, announces that address to the router over BGP.
 4. **FRR** now has three equal routes to the VIP, one per node (this is called ECMP).
-5. Traffic arrives at one of the nodes, and Kubernetes forwards it to an nginx pod, which may be on
+5. Traffic arrives at one of the nodes, and Kubernetes forwards it to a podinfo pod, which may be on
    a different node.
 
 FRR ([FRRouting](https://frrouting.org/)) is open-source routing software. Here it plays the part of
@@ -96,7 +96,7 @@ kube-vip-cloud-provider 0.0.13 and FRR 10.7.1.
 
 ```bash
 make up      # create the cluster, start the router, deploy everything
-make test    # check the BGP routes and reach nginx through the router
+make test    # check the BGP routes and reach podinfo through the router
 make route   # reach the VIPs from your machine (uses sudo)
 make status  # show nodes, the Service and BGP state
 make down    # delete the route, the router and the cluster
@@ -112,7 +112,7 @@ the router's IP, so `make up` reads them and writes the final config files to `b
 ## Look around
 
 ```bash
-kubectl get svc nginx                                               # EXTERNAL-IP from the pool
+kubectl get svc podinfo                                             # EXTERNAL-IP from the pool
 docker compose -p kube-vip-lab exec frr vtysh -c 'show bgp summary' # three established neighbors
 docker compose -p kube-vip-lab exec frr vtysh -c 'show ip bgp'      # three next hops for the VIP
 docker compose -p kube-vip-lab exec frr wget -qO- http://10.0.100.1/
@@ -175,7 +175,7 @@ What to expect:
 | `router/daemons`, `router/vtysh.conf` | Which FRR services to start, and shell settings |
 | `manifests/kube-vip-bgp.yaml.tmpl` | kube-vip permissions and DaemonSet |
 | `manifests/vip-address-pool.yaml` | Range of addresses given to Services |
-| `manifests/nginx-demo.yaml` | nginx Deployment and `LoadBalancer` Service |
+| `manifests/podinfo-demo.yaml` | podinfo Deployment and `LoadBalancer` Service |
 
 The VIP range `10.0.100.1-10.0.100.14` is the one fixed address setting. If it clashes with a
 network you use, first run `make unroute` if you added the route. Then change the range in

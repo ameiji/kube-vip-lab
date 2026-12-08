@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nginx
+  name: podinfo
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx
+      app: podinfo
   template:
     metadata:
       labels:
-        app: nginx
+        app: podinfo
     spec:
       topologySpreadConstraints:   # one pod per worker when possible
         - maxSkew: 1
@@ -18,25 +18,25 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app: nginx
+              app: podinfo
       containers:
-        - name: nginx
-          image: nginx:stable-alpine
+        - name: podinfo
+          image: stefanprodan/podinfo:7.0.0
           ports:
-            - containerPort: 80
+            - containerPort: 9898
           readinessProbe:
             httpGet:
-              path: /
-              port: 80
+              path: /readyz
+              port: 9898
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: nginx
+  name: podinfo
 spec:
   type: LoadBalancer
   selector:
-    app: nginx
+    app: podinfo
   ports:
     - port: 80
-      targetPort: 80
+      targetPort: 9898
