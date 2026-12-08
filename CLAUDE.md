@@ -9,13 +9,13 @@ It does not cover a control-plane VIP, and does not use Cilium. See `README.md` 
 - FRR router container on the `kind` Docker network (AS 65000)
 - kube-vip v1.3.2 DaemonSet on all nodes (AS 65001), no per-service election (ECMP on FRR)
 - kube-vip-cloud-provider v0.0.13 assigns VIPs from `10.0.100.1-10.0.100.14`
-- nginx demo: 2 replicas behind a `LoadBalancer` Service
+- podinfo demo: 2 replicas behind a `LoadBalancer` Service
 
 ## Startup
 
 ```bash
 make up      # idempotent: cluster, kubectl context, router, kube-vip, provider, demo
-make test    # one next hop per node, and nginx reachable from the router
+make test    # one next hop per node, and podinfo reachable from the router
 make status  # nodes, Service and BGP state
 make route   # host route to the VIPs through FRR (sudo, not part of `make up`)
 make unroute # remove that route (sudo)
